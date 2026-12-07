@@ -1,10 +1,10 @@
 package com.secretarrow.fl.core.data.repo
 
-import com.secretarrow.fl.testing.FakeTaskStateDao
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.secretarrow.fl.core.data.model.TaskCategory
 import com.secretarrow.fl.core.data.model.TaskDifficulty
+import com.secretarrow.fl.testing.FakeTaskStateDao
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
