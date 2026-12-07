@@ -14,11 +14,11 @@ object Blake2b {
             -0x59f21c39ea2ba8f8L, // 0x6a09e667f3bcc908
             -0x44a35bc1fa23d4c5L, // 0xbb67ae8584caa73b
             -0x4c7881b1fe95fa75L, // 0x3c6ef372fe94f82b
-            0xa54ff53a5f1d36f1L,
-            0x510e527fade682d1L,
-            0x9b05688c2b3e6c1fL,
+            -6534734903238641935,
+            5840696475078001361,
+            -7276294671716946913,
             -0x8b8ca08dfb41bd95L, // 0x1f83d9abfb41bd6b
-            0x5be0cd19137e2179L,
+            6620516959819538809,
         )
 
     private val SIGMA =

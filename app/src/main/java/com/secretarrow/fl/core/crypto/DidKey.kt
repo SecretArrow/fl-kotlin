@@ -22,7 +22,7 @@ object DidKey {
     const val DID_KEY_PREFIX = "did:key:z"
 
     /** multicodec code prefix for `ed25519-pub`. */
-    private val ED25519_MULTICODEC = byteArrayOf(0xed, 0x01)
+    private val ED25519_MULTICODEC = byteArrayOf(0xed.toByte(), 0x01)
 
     /** A DID identity: the did:key string and the hex-encoded Ed25519 secret. */
     data class Identity(
