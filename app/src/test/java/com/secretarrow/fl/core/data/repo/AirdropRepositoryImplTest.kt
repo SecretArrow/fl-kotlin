@@ -96,12 +96,12 @@ class AirdropRepositoryImplTest {
     @Test
     fun `taskWithProgress pairs every catalog task with a default pending state`() =
         runTest {
-            repo.setDone("cek-statistik", true)
+            repo.setDone("check-stats", true)
 
             val pairs = repo.taskWithProgress().first()
 
             assertEquals(16, pairs.size)
-            val (task, state) = pairs.first { it.first.id == "cek-statistik" }
+            val (task, state) = pairs.first { it.first.id == "check-stats" }
             assertEquals(task.id, state.taskId)
             assertTrue(state.done)
             val (otherTask, otherState) = pairs.first { it.first.id == "daily-faucet" }

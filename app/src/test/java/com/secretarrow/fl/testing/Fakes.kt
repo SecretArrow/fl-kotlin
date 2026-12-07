@@ -166,7 +166,7 @@ class FakeFlCoreBridge : FlCoreBridge {
         room: String,
         nick: String,
         text: String,
-    ): String = "https://chat.flop.network/$room"
+    ): String = "https://technocore.chat/r/$room/say-signed/test/$text"
 }
 
 class FakeWalletRepository : WalletRepository {

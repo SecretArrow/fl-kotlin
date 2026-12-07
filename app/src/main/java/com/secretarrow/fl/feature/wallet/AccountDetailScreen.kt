@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -52,6 +53,7 @@ import com.secretarrow.fl.core.designsystem.MonoFamily
 import com.secretarrow.fl.core.designsystem.QrCode
 import com.secretarrow.fl.core.designsystem.SectionHeader
 import com.secretarrow.fl.core.designsystem.StatCard
+import com.secretarrow.fl.core.util.BackupExporter
 import com.secretarrow.fl.core.util.Formatters
 import com.secretarrow.fl.core.util.copyToClipboard
 import com.secretarrow.fl.nav.Nav
@@ -186,6 +188,10 @@ private fun AccountDetailContent(
                 })
                 FlTextButton(text = "View on explorer", onClick = { nav.openExternal(EXPLORER_URL) })
             }
+            PublicKeyRow(publicKeyHex = account.publicKeyHex, onCopy = {
+                copied = true
+                copyToClipboard(context, account.publicKeyHex)
+            })
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 QrCode(data = account.address, sizeDp = 180)
             }
@@ -299,6 +305,21 @@ private fun AccountDetailContent(
                 }
             }
         }
+        if (state.seedVisible && state.seed != null) {
+            RevealActions(onCopy = {
+                copied = true
+                copyToClipboard(context, state.seed!!)
+            })
+        }
+
+        // Encrypted backup export (share sheet)
+        BackupExportCard(
+            onRequestBackup = { passphrase ->
+                viewModel.exportBackup(passphrase) { phrase, pw ->
+                    BackupExporter.shareEncryptedBackup(context, account.name, phrase, pw)
+                }
+            },
+        )
 
         // Delete (inline confirmation card, never a dialog)
         DeleteAccountCard(
@@ -308,6 +329,128 @@ private fun AccountDetailContent(
             onCancel = viewModel::cancelDelete,
             onConfirm = viewModel::delete,
         )
+    }
+}
+
+/** Copy affordance shown only while the phrase is revealed under the finger. */
+@Composable
+private fun RevealActions(onCopy: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlTextButton(text = "Copy phrase", onClick = onCopy)
+    }
+    Text(
+        text = "The clipboard copy is available while you keep holding the card — copy it now if you need it.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Truncated public key with a copy affordance. */
+@Composable
+private fun PublicKeyRow(
+    publicKeyHex: String,
+    onCopy: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Public key",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = publicKeyHex.take(16) + "…" + publicKeyHex.takeLast(8),
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFamily),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        FlTextButton(text = "Copy", onClick = onCopy)
+    }
+}
+
+/**
+ * Encrypted backup export: the user types a passphrase, the app seals the
+ * recovery phrase with AES-256-GCM (key derived via PBKDF2) and hands the
+ * file to the system share sheet. The passphrase never leaves the device.
+ */
+@Composable
+private fun BackupExportCard(onRequestBackup: (CharArray) -> Unit) {
+    SectionHeader(title = "Encrypted backup", subtitle = "Export this wallet safely")
+    var passphrase by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var mismatch by remember { mutableStateOf(false) }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text =
+                "Exports the recovery phrase encrypted with your passphrase (AES-256-GCM, " +
+                    "PBKDF2 210k iterations). A leaked backup file alone reveals nothing without the passphrase. " +
+                    "The FLOP team can never recover a lost passphrase.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = passphrase,
+            onValueChange = {
+                passphrase = it
+                mismatch = false
+            },
+            label = { Text("Backup passphrase") },
+            visualTransformation =
+                androidx.compose.ui.text.input
+                    .PasswordVisualTransformation(),
+            singleLine = true,
+            isError = mismatch,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = confirm,
+            onValueChange = {
+                confirm = it
+                mismatch = false
+            },
+            label = { Text("Repeat passphrase") },
+            visualTransformation =
+                androidx.compose.ui.text.input
+                    .PasswordVisualTransformation(),
+            singleLine = true,
+            isError = mismatch,
+            supportingText =
+                if (mismatch) {
+                    { Text("Passphrases do not match") }
+                } else {
+                    null
+                },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (mismatch) {
+            InlineBanner(
+                text = "The two passphrases do not match. Re-enter them and try again.",
+                severity = BannerSeverity.Error,
+            )
+        }
+        Button(
+            onClick = {
+                if (passphrase.length >= 8 && passphrase == confirm) {
+                    onRequestBackup(passphrase.toCharArray())
+                } else {
+                    mismatch = true
+                }
+            },
+            enabled = passphrase.isNotEmpty() && confirm.isNotEmpty(),
+            colors = ButtonDefaults.buttonColors(),
+        ) {
+            Text("Create encrypted backup")
+        }
     }
 }
 

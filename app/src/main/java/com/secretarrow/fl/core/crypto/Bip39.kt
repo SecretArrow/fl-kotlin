@@ -51,32 +51,39 @@ object Bip39 {
             require(index >= 0) { "word not in the BIP39 English wordlist" }
             combined = combined.shiftLeft(11).add(BigInteger.valueOf(index.toLong()))
         }
-        // combined holds totalBits significant bits (leading zeros included)
-        val all = ByteArray((totalBits + 7) / 8)
-        val raw = combined.toByteArray()
-        val payload = if (raw.size > 1 && raw[0].toInt() == 0) raw.copyOfRange(1, raw.size) else raw
-        require(payload.size <= all.size) { "mnemonic encoding overflow" }
-        payload.copyInto(all, all.size - payload.size)
-
-        // totalBits = wordCount * 11 splits into entropy (32/33 of the bits)
-        // and the checksum (the remaining wordCount/3 bits).
+        // combined = entropy_value << checksumBits | checksum_value, where the
+        // entropy occupies the first (MSB) entropyBits of the word stream and
+        // the checksum the remaining bits. Working on the integer (instead of a
+        // byte buffer) keeps the bit positions correct for every word count —
+        // a byte buffer right-aligns the stream and shifts sub-byte offsets.
         val entropyBits = totalBits * 32 / 33
         val entropySize = entropyBits / 8
-        val entropy = all.copyOfRange(0, entropySize)
-        val checksumStart = entropySize
         val checksumBits = totalBits - entropyBits
-        val expected = checksumBitsOf(entropy, checksumBits)
-        var ok = true
+
+        val entropyValue = combined.shiftRight(checksumBits)
+        val checksumValue = combined.and(BigInteger.valueOf((1L shl checksumBits) - 1))
+
+        val entropy = ByteArray(entropySize)
+        val entropyRaw = entropyValue.toByteArray()
+        val entropyPayload =
+            if (entropyRaw.size > 1 && entropyRaw[0].toInt() == 0) {
+                entropyRaw.copyOfRange(1, entropyRaw.size)
+            } else {
+                entropyRaw
+            }
+        require(entropyPayload.size <= entropySize) { "mnemonic encoding overflow" }
+        entropyPayload.copyInto(entropy, entropySize - entropyPayload.size)
+
+        // Expected checksum = the first checksumBits bits of SHA-256(entropy), MSB-first.
+        val hash = MessageDigest.getInstance("SHA-256").digest(entropy)
+        var expected = BigInteger.ZERO
         for (i in 0 until checksumBits) {
             val bit = 7 - i % 8
-            val a = (all[checksumStart + i / 8].toInt() shr bit) and 1
-            val e = (expected[i / 8].toInt() shr bit) and 1
-            if (a != e) {
-                ok = false
-                break
+            if ((hash[i / 8].toInt() shr bit) and 1 == 1) {
+                expected = expected.setBit(checksumBits - 1 - i)
             }
         }
-        require(ok) { "invalid BIP39 checksum" }
+        require(checksumValue == expected) { "invalid BIP39 checksum" }
         return entropy
     }
 
@@ -106,22 +113,6 @@ object Bip39 {
             words.add(Bip39Wordlist.WORDS[index])
         }
         return words
-    }
-
-    /** First [bits] bits of SHA-256(entropy), packed into a byte array. */
-    private fun checksumBitsOf(
-        entropy: ByteArray,
-        bits: Int,
-    ): ByteArray {
-        val hash = MessageDigest.getInstance("SHA-256").digest(entropy)
-        val out = ByteArray((bits + 7) / 8)
-        for (i in 0 until bits) {
-            val bit = 7 - i % 8
-            if ((hash[i / 8].toInt() shr bit) and 1 == 1) {
-                out[i / 8] = (out[i / 8].toInt() or (1 shl bit)).toByte()
-            }
-        }
-        return out
     }
 
     /** Trims and collapses all whitespace between words. */

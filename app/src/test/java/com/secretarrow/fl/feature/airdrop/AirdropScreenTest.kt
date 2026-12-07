@@ -102,6 +102,12 @@ class AirdropScreenTest {
     @JvmField
     val notifier: Notifier = FakeNotifier()
 
+    @BindValue
+    @JvmField
+    val dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
+        com.secretarrow.fl.testing
+            .newTestDataStore("airdropscreen")
+
     private val nav = RecordingNav()
 
     @Before
@@ -109,10 +115,10 @@ class AirdropScreenTest {
         hiltRule.inject()
         fakeAirdrop.tasksFlow.value =
             listOf(
-                testTask(id = "buat-dompet", title = "Buat dompet khusus untuk FLOP testnet"),
-                testTask(id = "klaim-faucet", title = "Klaim FLOP testnet pertama Anda dari faucet"),
+                testTask(id = "create-wallet", title = "Create a wallet just for the FLOP testnet"),
+                testTask(id = "first-faucet-claim", title = "Claim your first FLOP testnet tokens from the faucet"),
             )
-        fakeAirdrop.progressFlow.value = mapOf("buat-dompet" to TaskState(taskId = "buat-dompet", done = true))
+        fakeAirdrop.progressFlow.value = mapOf("create-wallet" to TaskState(taskId = "create-wallet", done = true))
     }
 
     private fun waitForText(text: String) {
@@ -131,12 +137,12 @@ class AirdropScreenTest {
         assertTrue(
             composeRule.onAllNodesWithText("1 of 2 tasks done", substring = true).fetchSemanticsNodes().isNotEmpty(),
         )
-        waitForText("Buat dompet khusus untuk FLOP testnet")
+        waitForText("Create a wallet just for the FLOP testnet")
         // The task list is a LazyColumn: scroll it so the second task is composed.
         composeRule
             .onNodeWithTag("airdrop_list")
-            .performScrollToNode(hasText("Klaim FLOP testnet pertama Anda dari faucet"))
-        composeRule.onNodeWithText("Klaim FLOP testnet pertama Anda dari faucet").assertIsDisplayed()
+            .performScrollToNode(hasText("Claim your first FLOP testnet tokens from the faucet"))
+        composeRule.onNodeWithText("Claim your first FLOP testnet tokens from the faucet").assertIsDisplayed()
     }
 
     @Test

@@ -182,6 +182,27 @@ class AccountDetailViewModel
             live.update { it.copy(seedVisible = false, seed = null) }
         }
 
+        /**
+         * Decrypts the recovery phrase and hands it to [action] together with the
+         * user's backup passphrase; [action] seals the phrase into an encrypted
+         * backup file. The decrypted phrase only exists inside this call.
+         */
+        fun exportBackup(
+            passphrase: CharArray,
+            action: (phrase: String, passphrase: CharArray) -> Unit,
+        ) {
+            val id = accountIdFlow.value
+            if (id.isEmpty()) return
+            live.update { it.copy(error = null) }
+            viewModelScope.launch {
+                runCatching { walletRepo.revealMnemonic(id) }
+                    .onSuccess { phrase -> action(phrase, passphrase) }
+                    .onFailure { e ->
+                        live.update { it.copy(error = "Backup failed: ${e.message ?: "unknown error"}.") }
+                    }
+            }
+        }
+
         fun setActive() {
             val id = accountIdFlow.value
             if (id.isEmpty()) return

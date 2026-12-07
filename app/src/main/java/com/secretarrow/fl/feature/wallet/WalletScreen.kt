@@ -200,11 +200,34 @@ private fun WalletContent(
                     title = "Accounts",
                     subtitle = "Tap the check to set the active wallet",
                     trailing = {
-                        Text(
-                            text = "${state.accounts.size}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${state.accounts.size}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            FlTextButton(
+                                text = "Export address book",
+                                onClick = {
+                                    val context = androidx.compose.ui.platform.LocalContext.current
+                                    val book =
+                                        kotlinx.serialization.json.Json.encodeToString(
+                                            kotlinx.serialization.builtins.ListSerializer(
+                                                kotlinx.serialization.builtins.serializer(
+                                                    com.secretarrow.fl.core.data.model.WalletAccount
+                                                        .serializer(),
+                                                ),
+                                            ),
+                                            state.accounts,
+                                        )
+                                    com.secretarrow.fl.core.util.BackupExporter
+                                        .shareAddressBook(context, book)
+                                },
+                            )
+                        }
                     },
                 )
             }
