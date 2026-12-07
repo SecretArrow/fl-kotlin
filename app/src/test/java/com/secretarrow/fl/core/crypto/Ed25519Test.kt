@@ -68,7 +68,7 @@ class Ed25519Test {
 /** did:key (ed25519-pub multicodec, base58btc) vectors and behaviors. */
 class DidKeyTest {
     @Test
-    fun `did:key strings match the reference vectors`() {
+    fun `did key strings match the reference vectors`() {
         // Reference values computed with the validated pure-python pipeline
         // (scripts/gen_vectors.py) from the RFC 8032 public keys.
         assertEquals(
