@@ -42,10 +42,8 @@ class PlanckTest {
         assertEquals(BigInteger.ZERO, flopStringToPlanck("0"))
         assertEquals(p(1), flopStringToPlanck("0.000000000000000001"))
         assertEquals(p(-1), flopStringToPlanck("-0.000000000000000001"))
-        assertEquals(
-            BigInteger("75907110919971123336661901"),
-            flopStringToPlanck("75907110.919971"),
-        )
+        // The 6dp display string loses sub-micro precision by design.
+        assertEquals(BigInteger("75907110919971000000000000"), flopStringToPlanck("75907110.919971"))
     }
 
     @Test

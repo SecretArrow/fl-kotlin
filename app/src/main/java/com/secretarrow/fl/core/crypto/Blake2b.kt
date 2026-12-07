@@ -43,7 +43,7 @@ object Blake2b {
         require(hashSize in 1..64) { "BLAKE2b digest size must be 1..64" }
         val h = IV.copyOf()
         // Parameter block word 0: digest length in the top byte, no key/tree.
-        h[0] = h[0] xor 0x01010000L xor (hashSize.toLong() shl 8)
+        h[0] = h[0] xor 0x01010000L xor hashSize.toLong()
 
         val blockCount = ((input.size + BLOCK_LEN - 1) / BLOCK_LEN).coerceAtLeast(1)
         val h64 = LongArray(8)

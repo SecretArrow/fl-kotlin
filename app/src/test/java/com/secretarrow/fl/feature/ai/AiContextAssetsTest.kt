@@ -26,7 +26,7 @@ class AiContextAssetsTest {
         val guide = AiContext.loadGuide(ApplicationProvider.getApplicationContext())!!
         assertEquals(5, guide.sections.size)
         assertEquals(
-            listOf("tentang-flop", "cara-ikut", "aturan-anti-sybil", "linimasa-snapshot", "faq-keamanan"),
+            listOf("about-flop", "how-to-join", "anti-sybil-rules", "snapshot-timeline", "seed-safety-faq"),
             guide.sections.map { it.id },
         )
         assertTrue(guide.sections.all { it.intro.isNotBlank() })

@@ -56,10 +56,10 @@ class StatsRepositoryImplTest {
 
             val fallback = repo.refresh()
 
-            // Bundled snapshot: assets/stats_fallback.json (headBlock 980903, readyMiners 204),
+            // Bundled snapshot: assets/stats_fallback.json (headBlock 1017623, readyMiners 171),
             // degraded with updatedAt = null to mark it stale.
-            assertEquals(980_903L, fallback.headBlock)
-            assertEquals(204, fallback.readyMiners)
+            assertEquals(1_017_623L, fallback.headBlock)
+            assertEquals(171, fallback.readyMiners)
             assertEquals(0.0, fallback.feeMultiplier, 0.0)
             assertEquals("0", fallback.minEscrowFlop)
             assertEquals("0", fallback.recommendedDailyGrantFlop)

@@ -53,7 +53,10 @@ class AiRepositoryImplTest {
         dataStore = newTestDataStore("ai")
         walletRepo = FakeWalletRepository()
         airdropRepo = FakeAirdropRepository()
-        repo = AiRepositoryImpl(bridge, vault, dataStore, FakeChatSessionDao(), walletRepo, airdropRepo, context)
+        chatSessionDao =
+            com.secretarrow.fl.testing
+                .FakeChatSessionDao()
+        repo = AiRepositoryImpl(bridge, vault, dataStore, chatSessionDao, walletRepo, airdropRepo, context)
 
         // The system prompt is built from the fake task progress and the real bundled guide.
         airdropRepo.tasksFlow.value = listOf(testTask(id = "t1"), testTask(id = "t2"))
@@ -208,7 +211,14 @@ class AiRepositoryImplTest {
                             AiMessage(role = AiRole.Assistant, content = "a1"),
                         ),
                 )
-            dataStore.edit { prefs -> prefs[AiRepoKeys.SESSIONS] = json.encodeToString(listOf(session)) }
+            chatSessionDao.upsert(
+                com.secretarrow.fl.core.data.db.ChatSessionEntity(
+                    id = "seeded-session",
+                    title = session.title,
+                    createdAt = session.createdAt,
+                    messagesJson = json.encodeToString(session.messages),
+                ),
+            )
 
             val updated = repo.send("seeded-session", "q2")
 

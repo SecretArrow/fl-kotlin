@@ -61,14 +61,14 @@ class GuideScreenTest {
     fun guideScreen_expandsTheSecondSectionOnTap() {
         composeRule.setContent { FlTheme { GuideScreen(nav) } }
 
-        waitForText("Cara ikut, langkah demi langkah")
-        composeRule.onNodeWithText("Cara ikut, langkah demi langkah").performScrollTo()
-        composeRule.onNodeWithText("Cara ikut, langkah demi langkah").performClick()
+        waitForText("How to join, step by step")
+        composeRule.onNodeWithText("How to join, step by step").performScrollTo()
+        composeRule.onNodeWithText("How to join, step by step").performClick()
 
-        waitForText("Buat dompet testnet")
+        waitForText("Create a testnet wallet")
         assertTrue(
             composeRule
-                .onAllNodesWithText("Buat dompet testnet", substring = true)
+                .onAllNodesWithText("Create a testnet wallet", substring = true)
                 .fetchSemanticsNodes()
                 .isNotEmpty(),
         )
@@ -78,7 +78,7 @@ class GuideScreenTest {
     fun guideScreen_firstSectionStartsExpanded() {
         composeRule.setContent { FlTheme { GuideScreen(nav) } }
 
-        waitForText("Apa itu FLOP Network dan airdrop genesis?")
+        waitForText("What is the FLOP Network and the genesis airdrop?")
         assertTrue(
             composeRule
                 .onAllNodesWithText("FLOP Network saat ini berjalan sebagai testnet publik", substring = true)

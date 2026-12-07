@@ -38,7 +38,7 @@ class AirdropRepositoryImplTest {
             val tasks = repo.tasks.first()
 
             assertEquals(16, tasks.size)
-            assertEquals("buat-dompet", tasks.first().id)
+            assertEquals("create-wallet", tasks.first().id)
             assertEquals(TaskCategory.Setup, tasks.first().category)
         }
 
@@ -73,24 +73,24 @@ class AirdropRepositoryImplTest {
         runTest {
             assertEquals(0, repo.doneCount())
 
-            repo.setDone("buat-dompet", true)
+            repo.setDone("create-wallet", true)
             repo.setDone("pahami-planck", true)
 
             assertEquals(2, repo.doneCount())
             val progress = repo.progress.first()
-            assertTrue(progress.getValue("buat-dompet").done)
-            assertNotNull(progress.getValue("buat-dompet").doneAtEpochMs)
+            assertTrue(progress.getValue("create-wallet").done)
+            assertNotNull(progress.getValue("create-wallet").doneAtEpochMs)
             assertTrue(progress.getValue("pahami-planck").done)
         }
 
     @Test
     fun `setDone false removes the entry again`() =
         runTest {
-            repo.setDone("buat-dompet", true)
-            repo.setDone("buat-dompet", false)
+            repo.setDone("create-wallet", true)
+            repo.setDone("create-wallet", false)
 
             assertEquals(0, repo.doneCount())
-            assertFalse(repo.progress.first().containsKey("buat-dompet"))
+            assertFalse(repo.progress.first().containsKey("create-wallet"))
         }
 
     @Test

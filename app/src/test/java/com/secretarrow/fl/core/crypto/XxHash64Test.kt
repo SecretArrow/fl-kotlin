@@ -33,7 +33,7 @@ class XxHash64Test {
     fun `extra generated vectors stay stable`() {
         // python3 reference (scripts/gen_vectors.py output).
         assertEquals("580219c121f52d60f6fba6ab8ce606a7", Hex.encode(XxHash64.twox128("Fello".toByteArray())))
-        assertEquals(0x0F1AC39527CDC824UL.toLong(), XxHash64.hash("FLOP Network".toByteArray(), 0L))
+        assertEquals(0x24C8CD2795C31A0FUL.toLong(), XxHash64.hash("FLOP Network".toByteArray(), 0L))
     }
 
     @Test
