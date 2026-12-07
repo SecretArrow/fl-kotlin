@@ -259,7 +259,7 @@ class WalletRepositoryImplTest {
 
             // The wallet-created lifecycle event is already logged; balance/nonce
             // tracking must stay silent while nothing changed.
-            fun balanceEvents() =
+            suspend fun balanceEvents() =
                 activityDao.observeRecent().first().filter {
                     it.kind in setOf(ActivityKinds.BALANCE_CHANGED, ActivityKinds.NONCE_CHANGED)
                 }
