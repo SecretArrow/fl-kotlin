@@ -152,7 +152,7 @@ class FaucetClientTest {
                 client.claim("not-an-address")
             }
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 

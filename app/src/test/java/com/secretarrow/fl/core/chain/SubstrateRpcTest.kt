@@ -92,7 +92,7 @@ class SubstrateRpcTest {
             assertTrue(body.contains("\"method\":\"state_getStorage\""))
             assertTrue(body.contains(storageKeyFixture))
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 
@@ -122,7 +122,7 @@ class SubstrateRpcTest {
             assertEquals("FLOP", info.tokenSymbol)
             assertEquals(18, info.tokenDecimals)
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 
@@ -156,7 +156,7 @@ class SubstrateRpcTest {
             assertEquals("0", zero.freeFlop)
             assertEquals(0, zero.nonce)
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 }

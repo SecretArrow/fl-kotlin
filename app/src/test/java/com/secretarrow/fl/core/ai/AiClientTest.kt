@@ -113,7 +113,7 @@ class AiClientTest {
             assertEquals("Bearer sk-test", recorded.headers["Authorization"])
             assertTrue(recorded.url.encodedPath.endsWith("/v1/chat/completions"))
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 
@@ -138,7 +138,7 @@ class AiClientTest {
             assertEquals("https://github.com/SecretArrow/fl-kotlin", recorded.headers["HTTP-Referer"])
             assertEquals("FL Toolkit", recorded.headers["X-Title"])
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 
@@ -161,7 +161,7 @@ class AiClientTest {
                 }
             assertTrue(error.message.orEmpty().contains("HTTP 401"))
         } finally {
-            server.shutdown()
+            server.close()
         }
     }
 }
