@@ -19,7 +19,7 @@ internal object Edwards25519 {
     /** Group order l = 2^252 + 2774231777737235353585193779088364204893. */
     val L: BigInteger =
         BigInteger.TWO.pow(252).add(
-            BigInteger("2774231777737235353585193779088364204893"),
+            BigInteger("27742317777372353535851937790883648493"),
         )
 
     /** sqrt(-1) mod p. */

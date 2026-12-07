@@ -1,4 +1,4 @@
-# FL Toolkit (fl-kotlin) — FLOP Network Airdrop Toolkit for Android
+# Flop Native (fl-kotlin) — FLOP Network Airdrop Toolkit for Android
 
 A native Android companion for the **FLOP Network genesis airdrop** (testnet activity
 now; activity snapshot expected ~late February 2027, genesis Q1 2027). The app helps
@@ -6,12 +6,12 @@ you run honest testnet participation: wallet setup, disciplined faucet use, on-c
 activity tracking, task completion and AI-assisted research — nothing more, and
 never anything that breaks the anti-sybil rules.
 
-This repository is the **pure-Kotlin** edition of the toolkit: no Rust, no JNI. The
+**Flop Native** is the pure-Kotlin edition of the toolkit: no Rust, no JNI. The
 wallet cryptography, Substrate RPC, faucet client, stats client, AI client and DID
 module are implemented in Kotlin and validated byte-exactly against the same test
 vectors the Rust core (`fl`) asserted.
 
-> FL Toolkit is an independent community helper, **not** an official FLOP Labs
+> Flop Native is an independent community helper, **not** an official FLOP Labs
 > product. No FLOP token is on sale anywhere; anyone asking for your seed phrase is
 > scamming you. The app never promises eligibility or rewards.
 

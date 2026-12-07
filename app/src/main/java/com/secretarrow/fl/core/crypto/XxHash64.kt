@@ -8,11 +8,11 @@ package com.secretarrow.fl.core.crypto
  * twox128("Account") prefixes (see XxHash64Test).
  */
 object XxHash64 {
-    private const val P1: Long = -0x61c8864e7e7cc799L // 0x9E3779B185EBCA87
-    private const val P2: Long = -0x3d4d51a262adebbcL // 0xC2B2AE3D27D4EB4F
-    private const val P3: Long = 0x165667B19E3779F9L
-    private const val P4: Long = -0x7a143508f22cbdd9DL // 0x85EBCA77C2B2AE63
-    private const val P5: Long = 0x27D4EB2F165667C5L
+    private const val P1: Long = -7046029288634856825
+    private const val P2: Long = -4417276706812531889
+    private const val P3: Long = 1609587929392839161
+    private const val P4: Long = -8796714831421723037
+    private const val P5: Long = 2870177450012600261
 
     fun hash(
         data: ByteArray,

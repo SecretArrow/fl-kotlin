@@ -1,4 +1,4 @@
-# FL Toolkit (fl-kotlin) — Contribution & Development Policy
+# Flop Native (fl-kotlin) — Contribution & Development Policy
 
 This repo contains **one pure-Kotlin Android app** (no Rust, no JNI):
 
