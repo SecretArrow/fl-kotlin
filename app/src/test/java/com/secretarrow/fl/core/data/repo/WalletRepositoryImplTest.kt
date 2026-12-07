@@ -257,19 +257,26 @@ class WalletRepositoryImplTest {
         runTest {
             val account = repo.createWallet("Main", 12)
 
-            // First refresh: no baseline yet → no event.
+            // The wallet-created lifecycle event is already logged; balance/nonce
+            // tracking must stay silent while nothing changed.
+            fun balanceEvents() =
+                activityDao.observeRecent().first().filter {
+                    it.kind in setOf(ActivityKinds.BALANCE_CHANGED, ActivityKinds.NONCE_CHANGED)
+                }
+
+            // First refresh: no baseline yet → no balance event.
             repo.refreshBalance(account.id)
-            assertTrue(activityDao.observeRecent().first().isEmpty())
+            assertTrue(balanceEvents().isEmpty())
 
             // Same balance again → still no event.
             repo.refreshBalance(account.id)
-            assertTrue(activityDao.observeRecent().first().isEmpty())
+            assertTrue(balanceEvents().isEmpty())
 
             // A changed balance (simulating on-chain activity) → one event.
             bridge.balanceResult = bridge.balanceResult.copy(freeFlop = "42.5", nonce = 7)
             val updated = repo.refreshBalance(account.id)
             assertEquals("42.5", updated.balance?.freeFlop)
-            val events = activityDao.observeRecent().first()
+            val events = balanceEvents()
             assertEquals(1, events.size)
             assertEquals(ActivityKinds.NONCE_CHANGED, events.single().kind)
             assertTrue(events.single().detail.contains("42.5"))

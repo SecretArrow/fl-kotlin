@@ -167,12 +167,12 @@ class AirdropScreenTest {
 
         composeRule
             .onNodeWithTag("airdrop_list")
-            .performScrollToNode(hasTestTag("task_done_klaim-faucet"))
+            .performScrollToNode(hasTestTag("task_done_first-faucet-claim"))
         // The toggle lives on the checkbox, not the title text.
-        composeRule.onNodeWithTag("task_done_klaim-faucet").performClick()
+        composeRule.onNodeWithTag("task_done_first-faucet-claim").performClick()
 
         composeRule.waitUntil(5_000) { fakeAirdrop.setDoneCalls.isNotEmpty() }
-        assertEquals(listOf("klaim-faucet" to true), fakeAirdrop.setDoneCalls)
+        assertEquals(listOf("first-faucet-claim" to true), fakeAirdrop.setDoneCalls)
     }
 
     @Test

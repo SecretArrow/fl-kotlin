@@ -180,6 +180,8 @@ class WalletRepositoryImpl
             previous: WalletAccount,
             balance: com.secretarrow.fl.core.data.model.AccountBalance,
         ) {
+            // The first observed balance (baseline == null) establishes the
+            // baseline silently; only *changes* afterwards are logged.
             val baseline = previous.balance ?: return
             val freeChanged = baseline.freeFlop != balance.freeFlop
             val nonceChanged = baseline.nonce != balance.nonce
