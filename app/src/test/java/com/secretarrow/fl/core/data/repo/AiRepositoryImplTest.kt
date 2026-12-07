@@ -12,6 +12,7 @@ import com.secretarrow.fl.core.data.model.AiRole
 import com.secretarrow.fl.core.data.model.ChatSession
 import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.testing.FakeAirdropRepository
+import com.secretarrow.fl.testing.FakeChatSessionDao
 import com.secretarrow.fl.testing.FakeCryptoVault
 import com.secretarrow.fl.testing.FakeFlCoreBridge
 import com.secretarrow.fl.testing.FakeWalletRepository

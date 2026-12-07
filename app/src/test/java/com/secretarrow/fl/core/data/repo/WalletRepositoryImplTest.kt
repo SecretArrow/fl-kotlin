@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.secretarrow.fl.core.FlCoreException
 import com.secretarrow.fl.core.crypto.CryptoVault
+import com.secretarrow.fl.testing.FakeActivityEventDao
+import com.secretarrow.fl.testing.FakeActivityRepository
 import com.secretarrow.fl.testing.FakeCryptoVault
 import com.secretarrow.fl.testing.FakeFlCoreBridge
 import com.secretarrow.fl.testing.TEST_MNEMONIC_12

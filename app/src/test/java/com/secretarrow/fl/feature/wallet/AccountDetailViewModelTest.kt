@@ -1,6 +1,7 @@
 package com.secretarrow.fl.feature.wallet
 
 import androidx.lifecycle.SavedStateHandle
+import com.secretarrow.fl.testing.FakeActivityRepository
 import com.secretarrow.fl.testing.FakeWalletRepository
 import com.secretarrow.fl.testing.MainDispatcherRule
 import com.secretarrow.fl.testing.TEST_MNEMONIC_12
@@ -29,7 +30,7 @@ class AccountDetailViewModelTest {
             val a2 = testAccount(id = "acc-2")
             walletRepo.accountsFlow.value = listOf(a1, a2)
             walletRepo.activeIdFlow.value = "acc-1"
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-2")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-2")))
 
             advanceUntilIdle()
             val state = content(vm)
@@ -43,7 +44,7 @@ class AccountDetailViewModelTest {
     fun `a missing account resolves to NotFound`() =
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "nope")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "nope")))
 
             advanceUntilIdle()
 
@@ -56,7 +57,7 @@ class AccountDetailViewModelTest {
             val a1 = testAccount(id = "acc-1")
             val a2 = testAccount(id = "acc-2")
             walletRepo.accountsFlow.value = listOf(a1, a2)
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle())
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle())
             vm.setAccountId("acc-2")
 
             advanceUntilIdle()
@@ -68,7 +69,7 @@ class AccountDetailViewModelTest {
     fun `refreshBalance success clears the refreshing flag`() =
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-1")))
 
             advanceUntilIdle()
             vm.refreshBalance()
@@ -85,7 +86,7 @@ class AccountDetailViewModelTest {
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
             walletRepo.refreshBalanceError = networkError()
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-1")))
 
             advanceUntilIdle()
             vm.refreshBalance()
@@ -99,7 +100,7 @@ class AccountDetailViewModelTest {
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
             walletRepo.seeds["acc-1"] = TEST_MNEMONIC_12
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-1")))
 
             advanceUntilIdle()
             vm.onSeedHoldStarted()
@@ -122,7 +123,7 @@ class AccountDetailViewModelTest {
     fun `setActive records the account switch`() =
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-1")))
 
             advanceUntilIdle()
             vm.setActive()
@@ -136,7 +137,7 @@ class AccountDetailViewModelTest {
     fun `delete asks for confirmation and removes the account`() =
         runTest {
             walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+            val vm = AccountDetailViewModel(walletRepo, FakeActivityRepository(), SavedStateHandle(mapOf("accountId" to "acc-1")))
 
             advanceUntilIdle()
             vm.requestDelete()
