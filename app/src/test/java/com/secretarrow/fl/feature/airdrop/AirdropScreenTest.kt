@@ -131,8 +131,13 @@ class AirdropScreenTest {
         assertTrue(
             composeRule.onAllNodesWithText("1 of 2 tasks done", substring = true).fetchSemanticsNodes().isNotEmpty(),
         )
-        waitForText("Create a wallet just for the FLOP testnet")
-        // The task list is a LazyColumn: scroll it so the second task is composed.
+        // The task list is a LazyColumn and the campaign card sits above the fold,
+        // so task rows only compose once scrolled into view. Scrolling composes
+        // them; the assertions then run against the materialised nodes.
+        composeRule
+            .onNodeWithTag("airdrop_list")
+            .performScrollToNode(hasText("Create a wallet just for the FLOP testnet"))
+        composeRule.onNodeWithText("Create a wallet just for the FLOP testnet").assertIsDisplayed()
         composeRule
             .onNodeWithTag("airdrop_list")
             .performScrollToNode(hasText("Claim your first FLOP testnet tokens from the faucet"))
