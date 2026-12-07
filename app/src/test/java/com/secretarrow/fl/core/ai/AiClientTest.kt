@@ -129,7 +129,7 @@ class AiClientTest {
                 .build(),
         )
         try {
-            val client = AiClient(FlHttp())
+            val client = AiClient(FlHttp(), openRouterBaseUrl = server.url("/v1").toString())
             client.chat(
                 config.copy(type = AiProviderType.OpenRouter),
                 listOf(AiMessage(AiRole.User, "hi")),

@@ -96,18 +96,23 @@ class SubstrateRpc(
         val key = systemAccountStorageKey(publicKey)
         val result = rpcCall("state_getStorage", buildParams(listOf("0x" + Hex.encode(key))))
         val data =
-            when (val primitive = (result as? kotlinx.serialization.json.JsonPrimitive)) {
-                null -> AccountData(0, 0, 0, 0, BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO)
-                else -> {
-                    val hexValue = primitive.content.removePrefix("0x")
-                    val bytes =
-                        try {
-                            Hex.decode(hexValue)
-                        } catch (e: IllegalArgumentException) {
-                            error("invalid storage value hex: ${e.message}")
+            when {
+                result is kotlinx.serialization.json.JsonNull ->
+                    AccountData(0, 0, 0, 0, BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO)
+                else ->
+                    when (val primitive = (result as? kotlinx.serialization.json.JsonPrimitive)) {
+                        null -> error("storage result was not a hex string")
+                        else -> {
+                            val hexValue = primitive.content.removePrefix("0x")
+                            val bytes =
+                                try {
+                                    Hex.decode(hexValue)
+                                } catch (e: IllegalArgumentException) {
+                                    error("invalid storage value hex: ${e.message}")
+                                }
+                            decodeAccountValue(bytes)
                         }
-                    decodeAccountValue(bytes)
-                }
+                    }
             }
         return AccountInfo(
             address = address,

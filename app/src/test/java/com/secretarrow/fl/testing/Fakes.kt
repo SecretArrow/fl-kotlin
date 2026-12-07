@@ -578,6 +578,10 @@ class FakeTaskStateDao : com.secretarrow.fl.core.data.db.TaskStateDao {
         rows.value = rows.value.filterNot { it.taskId == entity.taskId } + entity
     }
 
+    override suspend fun delete(taskId: String) {
+        rows.value = rows.value.filterNot { it.taskId == taskId }
+    }
+
     override suspend fun doneCount(): Int = rows.value.count { it.done }
 
     override suspend fun totalCount(): Int = rows.value.size

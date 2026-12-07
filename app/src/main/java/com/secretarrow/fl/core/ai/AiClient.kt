@@ -30,6 +30,8 @@ import kotlinx.serialization.json.put
  */
 class AiClient(
     private val http: FlHttp,
+    private val openRouterBaseUrl: String = FlConstants.AI_OPENROUTER_BASE,
+    private val nimBaseUrl: String = FlConstants.AI_NIM_BASE,
 ) {
     /** POST {base}/chat/completions with the provider preset applied. */
     fun chat(
@@ -75,8 +77,8 @@ class AiClient(
     /** Resolves preset defaults (OpenRouter/NIM base URLs) for a config. */
     fun resolveBaseUrl(config: AiProviderConfig): String =
         when (config.type) {
-            AiProviderType.OpenRouter -> FlConstants.AI_OPENROUTER_BASE
-            AiProviderType.NvidiaNim -> FlConstants.AI_NIM_BASE
+            AiProviderType.OpenRouter -> openRouterBaseUrl
+            AiProviderType.NvidiaNim -> nimBaseUrl
             AiProviderType.Custom -> config.baseUrl.trimEnd('/')
         }
 

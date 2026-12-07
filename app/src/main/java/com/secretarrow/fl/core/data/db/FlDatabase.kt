@@ -67,6 +67,9 @@ interface TaskStateDao {
     @Upsert
     suspend fun upsert(entity: TaskStateEntity)
 
+    @Query("DELETE FROM task_state WHERE taskId = :taskId")
+    suspend fun delete(taskId: String)
+
     @Query("SELECT COUNT(*) FROM task_state WHERE done = 1")
     suspend fun doneCount(): Int
 

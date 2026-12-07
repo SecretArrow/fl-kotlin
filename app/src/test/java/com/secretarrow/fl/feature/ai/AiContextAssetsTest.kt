@@ -38,8 +38,8 @@ class AiContextAssetsTest {
         val guide = AiContext.loadGuide(ApplicationProvider.getApplicationContext())!!
         val prompt = AiContext.buildSystemPrompt(guide, emptyList(), null, null)
         assertTrue(prompt.contains("(Guide updated 2026-12-07)"))
-        assertTrue(prompt.contains("- Apa itu FLOP Network dan airdrop genesis?:"))
-        assertTrue(prompt.contains("- FAQ keamanan seed phrase:"))
+        assertTrue(prompt.contains("- What is the FLOP Network and the genesis airdrop?:"))
+        assertTrue(prompt.contains("- Seed phrase safety FAQ:"))
         assertTrue(prompt.contains("User progress: 0 of 0 airdrop tasks done."))
     }
 }

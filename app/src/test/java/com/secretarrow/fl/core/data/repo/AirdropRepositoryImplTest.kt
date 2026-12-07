@@ -60,10 +60,10 @@ class AirdropRepositoryImplTest {
     @Test
     fun `catalog parses links and difficulty`() =
         runTest {
-            val claimTask = repo.tasks.first().first { it.id == "klaim-faucet-pertama" }
+            val claimTask = repo.tasks.first().first { it.id == "first-faucet-claim" }
 
             assertEquals(1, claimTask.links.size)
-            assertEquals("Buka faucet resmi", claimTask.links.single().label)
+            assertEquals("Open the official faucet", claimTask.links.single().label)
             assertEquals("https://faucet.flop.network", claimTask.links.single().url)
             assertEquals(TaskDifficulty.Easy, claimTask.difficulty)
         }
@@ -74,13 +74,13 @@ class AirdropRepositoryImplTest {
             assertEquals(0, repo.doneCount())
 
             repo.setDone("create-wallet", true)
-            repo.setDone("pahami-planck", true)
+            repo.setDone("understand-planck", true)
 
             assertEquals(2, repo.doneCount())
             val progress = repo.progress.first()
             assertTrue(progress.getValue("create-wallet").done)
             assertNotNull(progress.getValue("create-wallet").doneAtEpochMs)
-            assertTrue(progress.getValue("pahami-planck").done)
+            assertTrue(progress.getValue("understand-planck").done)
         }
 
     @Test

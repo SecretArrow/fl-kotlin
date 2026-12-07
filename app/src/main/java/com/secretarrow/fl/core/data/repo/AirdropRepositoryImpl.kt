@@ -61,13 +61,19 @@ class AirdropRepositoryImpl
             taskId: String,
             done: Boolean,
         ) {
-            taskStateDao.upsert(
-                TaskStateEntity(
-                    taskId = taskId,
-                    done = done,
-                    doneAtEpochMs = if (done) System.currentTimeMillis() else null,
-                ),
-            )
+            // Undone tasks disappear from the progress map (absent = pending),
+            // matching the contract the ViewModels and the AI context rely on.
+            if (done) {
+                taskStateDao.upsert(
+                    TaskStateEntity(
+                        taskId = taskId,
+                        done = true,
+                        doneAtEpochMs = System.currentTimeMillis(),
+                    ),
+                )
+            } else {
+                taskStateDao.delete(taskId)
+            }
         }
 
         override suspend fun doneCount(): Int = taskStateDao.doneCount()

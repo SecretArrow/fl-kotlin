@@ -124,20 +124,8 @@ class DidKeyTest {
         assertEquals("gm%20FLOP%20holders", parts[3])
         // The embedded signature verifies over "<nonce>:<nick>:<text>".
         val payload = "$nonce:anon:gm FLOP holders"
-        assertTrue(
-            DidKey.verify(
-                identity.did,
-                payload,
-                java.util.Base64
-                    .getDecoder()
-                    .decode(parts[1])
-                    .let {
-                        java.util.Base64
-                            .getEncoder()
-                            .encodeToString(it)
-                    },
-            ),
-        )
+        val signatureB64 = java.net.URLDecoder.decode(parts[1], "UTF-8")
+        assertTrue(DidKey.verify(identity.did, payload, signatureB64))
     }
 
     @Test

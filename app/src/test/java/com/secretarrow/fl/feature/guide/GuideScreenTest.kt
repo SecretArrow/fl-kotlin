@@ -81,7 +81,7 @@ class GuideScreenTest {
         waitForText("What is the FLOP Network and the genesis airdrop?")
         assertTrue(
             composeRule
-                .onAllNodesWithText("FLOP Network saat ini berjalan sebagai testnet publik", substring = true)
+                .onAllNodesWithText("The FLOP Network currently runs as a public testnet", substring = true)
                 .fetchSemanticsNodes()
                 .isNotEmpty(),
         )

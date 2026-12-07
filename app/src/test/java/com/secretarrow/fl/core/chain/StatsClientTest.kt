@@ -67,7 +67,7 @@ class StatsClientTest {
     fun `parses the live fixture`() {
         val client = StatsClient(FlHttp())
         val l = client.parseLive(liveFixture)
-        assertEquals(982870, l.head)
+        assertEquals(982870L, l.head)
         assertEquals(781.666, l.feeMultiplier!!, 1e-9)
         assertEquals("1.5", l.termsMinEscrowFlop)
         assertEquals("2.5", l.termsRecommendedDailyGrantFlop)
@@ -79,7 +79,7 @@ class StatsClientTest {
         val miners = client.parseMiners(minersFixture)
         val live = client.parseLive(liveFixture)
         val stats = client.aggregate(miners, live, 25.7937 to 3)
-        assertEquals(982870, stats.headBlock)
+        assertEquals(982870L, stats.headBlock)
         assertEquals(781.666, stats.feeMultiplier, 1e-9)
         assertEquals(2, stats.readyMiners)
         assertEquals("1.5", stats.minEscrowFlop)

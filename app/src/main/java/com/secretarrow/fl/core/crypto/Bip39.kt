@@ -93,7 +93,9 @@ object Bip39 {
         for (i in 0 until checksumBits) {
             val bit = 7 - i % 8
             if ((hash[i / 8].toInt() shr bit) and 1 == 1) {
-                combined = combined.setBit(i)
+                // checksum bit i occupies position (checksumBits - 1 - i) of the
+                // last word's 11 bits (words are packed MSB-first).
+                combined = combined.setBit(checksumBits - 1 - i)
             }
         }
         val words = mutableListOf<String>()
