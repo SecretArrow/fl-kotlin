@@ -99,7 +99,7 @@ class FaucetClientTest {
     }
 
     @Test
-    fun `claim success payloads parse; errors fall back to the web faucet`() {
+    fun `claim success payloads parse and errors fall back to the web faucet`() {
         val client = FaucetClient(FlHttp(), faucetUrl = "https://faucet.example")
         val granted = client.parseClaimSuccess("""{"granted":true,"amountFlop":25}""")
         assertTrue(granted.granted)

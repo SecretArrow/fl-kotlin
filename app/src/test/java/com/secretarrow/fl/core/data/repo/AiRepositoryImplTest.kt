@@ -52,7 +52,7 @@ class AiRepositoryImplTest {
         dataStore = newTestDataStore("ai")
         walletRepo = FakeWalletRepository()
         airdropRepo = FakeAirdropRepository()
-        repo = AiRepositoryImpl(bridge, vault, dataStore, newTestDatabase().chatSessionDao(), walletRepo, airdropRepo, context)
+        repo = AiRepositoryImpl(bridge, vault, dataStore, FakeChatSessionDao(), walletRepo, airdropRepo, context)
 
         // The system prompt is built from the fake task progress and the real bundled guide.
         airdropRepo.tasksFlow.value = listOf(testTask(id = "t1"), testTask(id = "t2"))

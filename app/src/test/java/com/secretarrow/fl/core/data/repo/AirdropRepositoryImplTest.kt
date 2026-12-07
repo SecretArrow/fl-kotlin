@@ -28,7 +28,7 @@ class AirdropRepositoryImplTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        repo = AirdropRepositoryImpl(context, newTestDatabase().taskStateDao())
+        repo = AirdropRepositoryImpl(context, FakeTaskStateDao())
     }
 
     @Test

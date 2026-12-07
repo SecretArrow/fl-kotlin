@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -22,16 +21,4 @@ fun newTestDataStore(tag: String): DataStore<Preferences> {
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
         produceFile = { File.createTempFile("fl-$tag", ".preferences_pb", context.cacheDir) },
     )
-}
-
-/**
- * Creates a fresh in-memory Room database for one test; rows never leak between
- * tests because every call builds a new instance.
- */
-fun newTestDatabase(): com.secretarrow.fl.core.data.db.FlDatabase {
-    val context = ApplicationProvider.getApplicationContext<Context>()
-    return Room
-        .inMemoryDatabaseBuilder(context, com.secretarrow.fl.core.data.db.FlDatabase::class.java)
-        .allowMainThreadQueries()
-        .build()
 }

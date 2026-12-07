@@ -68,7 +68,7 @@ class StatsClientTest {
         val client = StatsClient(FlHttp())
         val l = client.parseLive(liveFixture)
         assertEquals(982870, l.head)
-        assertEquals(781.666, l.feeMultiplier, 1e-9)
+        assertEquals(781.666, l.feeMultiplier!!, 1e-9)
         assertEquals("1.5", l.termsMinEscrowFlop)
         assertEquals("2.5", l.termsRecommendedDailyGrantFlop)
     }

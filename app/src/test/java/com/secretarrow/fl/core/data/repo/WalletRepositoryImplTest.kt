@@ -36,9 +36,8 @@ class WalletRepositoryImplTest {
         bridge = FakeFlCoreBridge()
         vault = FakeCryptoVault()
         dataStore = newTestDataStore("wallet")
-        database = newTestDatabase()
         activityRepo = FakeActivityRepository()
-        repo = WalletRepositoryImpl(bridge, vault, dataStore, database.activityEventDao())
+        repo = WalletRepositoryImpl(bridge, vault, dataStore, FakeActivityEventDao())
     }
 
     @Test

@@ -88,7 +88,7 @@ class SubstrateRpcTest {
             assertEquals("75907110919971123336661901", info.freePlanck)
             // The request body is a JSON-RPC 2.0 envelope with a 0x storage key.
             val recorded = server.takeRequest()
-            val body = recorded.body.readString(Charsets.UTF_8)
+            val body = recorded.body?.utf8().orEmpty()
             assertTrue(body.contains("\"method\":\"state_getStorage\""))
             assertTrue(body.contains(storageKeyFixture))
         } finally {

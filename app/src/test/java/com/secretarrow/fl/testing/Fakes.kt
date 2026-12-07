@@ -201,7 +201,7 @@ class FakeWalletRepository : WalletRepository {
     val deleteCalls = mutableListOf<String>()
     val revealMnemonicCalls = mutableListOf<String>()
     val refreshBalanceCalls = mutableListOf<String>()
-    val didCalls = mutableListOf<Unit>()
+    val didCalls = mutableListOf<String>()
 
     override suspend fun createWallet(
         name: String,
@@ -561,6 +561,66 @@ class FakeActivityRepository : com.secretarrow.fl.core.data.repo.ActivityReposit
     override suspend fun clear(accountId: String) {
         events.value = events.value.filterNot { it.accountId == accountId }
     }
+}
+
+/**
+ * Pure in-memory DAO doubles for the Room layer, so unit tests never need the
+ * Room runtime or a Robolectric database. Same observable semantics as Room.
+ */
+class FakeTaskStateDao : com.secretarrow.fl.core.data.db.TaskStateDao {
+    private val rows = MutableStateFlow<List<com.secretarrow.fl.core.data.db.TaskStateEntity>>(emptyList())
+
+    override fun observeAll(): Flow<List<com.secretarrow.fl.core.data.db.TaskStateEntity>> = rows
+
+    override suspend fun get(taskId: String): com.secretarrow.fl.core.data.db.TaskStateEntity? = rows.value.firstOrNull { it.taskId == taskId }
+
+    override suspend fun upsert(entity: com.secretarrow.fl.core.data.db.TaskStateEntity) {
+        rows.value = rows.value.filterNot { it.taskId == entity.taskId } + entity
+    }
+
+    override suspend fun doneCount(): Int = rows.value.count { it.done }
+
+    override suspend fun totalCount(): Int = rows.value.size
+}
+
+class FakeChatSessionDao : com.secretarrow.fl.core.data.db.ChatSessionDao {
+    private val rows = MutableStateFlow<List<com.secretarrow.fl.core.data.db.ChatSessionEntity>>(emptyList())
+
+    override fun observeAll(): Flow<List<com.secretarrow.fl.core.data.db.ChatSessionEntity>> = rows
+
+    override suspend fun get(id: String): com.secretarrow.fl.core.data.db.ChatSessionEntity? = rows.value.firstOrNull { it.id == id }
+
+    override suspend fun upsert(entity: com.secretarrow.fl.core.data.db.ChatSessionEntity) {
+        rows.value = listOf(entity) + rows.value.filterNot { it.id == entity.id }
+    }
+
+    override suspend fun delete(id: String) {
+        rows.value = rows.value.filterNot { it.id == id }
+    }
+}
+
+class FakeActivityEventDao : com.secretarrow.fl.core.data.db.ActivityEventDao {
+    private val rows = MutableStateFlow<List<com.secretarrow.fl.core.data.db.ActivityEventEntity>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeRecent(): Flow<List<com.secretarrow.fl.core.data.db.ActivityEventEntity>> = rows
+
+    override fun observeForAccount(accountId: String): Flow<List<com.secretarrow.fl.core.data.db.ActivityEventEntity>> =
+        combine(rows, flowOf(accountId)) { list, id -> list.filter { it.accountId == id } }
+
+    override suspend fun latestForAccount(accountId: String): com.secretarrow.fl.core.data.db.ActivityEventEntity? = rows.value.firstOrNull { it.accountId == accountId }
+
+    override suspend fun insert(event: com.secretarrow.fl.core.data.db.ActivityEventEntity): Long {
+        val stored = event.copy(id = nextId++)
+        rows.value = listOf(stored) + rows.value
+        return stored.id
+    }
+
+    override suspend fun clearForAccount(accountId: String) {
+        rows.value = rows.value.filterNot { it.accountId == accountId }
+    }
+
+    override suspend fun faucetClaimCount(accountId: String): Int = rows.value.count { it.accountId == accountId && it.kind == com.secretarrow.fl.core.data.repo.ActivityKinds.FAUCET_CLAIM }
 }
 
 class RecordingNav : com.secretarrow.fl.nav.Nav {
