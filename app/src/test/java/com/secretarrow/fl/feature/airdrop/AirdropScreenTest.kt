@@ -102,12 +102,6 @@ class AirdropScreenTest {
     @JvmField
     val notifier: Notifier = FakeNotifier()
 
-    @BindValue
-    @JvmField
-    val dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
-        com.secretarrow.fl.testing
-            .newTestDataStore("airdropscreen")
-
     private val nav = RecordingNav()
 
     @Before
