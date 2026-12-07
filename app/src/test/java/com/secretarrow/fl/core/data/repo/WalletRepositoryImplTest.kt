@@ -27,7 +27,6 @@ class WalletRepositoryImplTest {
     private lateinit var bridge: FakeFlCoreBridge
     private lateinit var vault: CryptoVault
     private lateinit var dataStore: DataStore<Preferences>
-    private lateinit var database: com.secretarrow.fl.core.data.db.FlDatabase
     private lateinit var activityRepo: FakeActivityRepository
     private lateinit var repo: WalletRepositoryImpl
 
