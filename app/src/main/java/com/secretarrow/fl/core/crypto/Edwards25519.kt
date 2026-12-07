@@ -14,17 +14,17 @@ import java.math.BigInteger
  */
 internal object Edwards25519 {
     /** Field modulus p = 2^255 - 19. */
-    val P: BigInteger = BigInteger.TWO.pow(255).subtract(BigInteger.valueOf(19))
+    val P: BigInteger = BigInteger.valueOf(2).pow(255).subtract(BigInteger.valueOf(19))
 
     /** Group order l = 2^252 + 2774231777737235353585193779088364204893. */
     val L: BigInteger =
-        BigInteger.TWO.pow(252).add(
+        BigInteger.valueOf(2).pow(252).add(
             BigInteger("27742317777372353535851937790883648493"),
         )
 
     /** sqrt(-1) mod p. */
     private val SQRT_M1: BigInteger =
-        BigInteger.TWO.modPow(
+        BigInteger.valueOf(2).modPow(
             P.subtract(BigInteger.ONE).divide(BigInteger.valueOf(4)),
             P,
         )
@@ -57,7 +57,7 @@ internal object Edwards25519 {
     /** Ed25519 base point: y = 4/5, canonical x. */
     internal val BASE: Point =
         run {
-            val by = BigInteger.valueOf(4).multiply(BigInteger.valueOf(5).modPow(P.subtract(BigInteger.TWO), P)).mod(P)
+            val by = BigInteger.valueOf(4).multiply(BigInteger.valueOf(5).modPow(P.subtract(BigInteger.valueOf(2)), P)).mod(P)
             val x2 =
                 by
                     .multiply(by)
@@ -229,7 +229,7 @@ internal object Edwards25519 {
                 .subtract(D)
                 .mod(P)
         val sqrtAMinusD = sqrtP58(aMinusD) ?: error("sqrt(a-d) undefined")
-        val enchantedDenominator = den1.multiply(sqrtAMinusD.modPow(P.subtract(BigInteger.TWO), P)).modP()
+        val enchantedDenominator = den1.multiply(sqrtAMinusD.modPow(P.subtract(BigInteger.valueOf(2)), P)).modP()
         if (isNegative(t.multiply(zInv).modP())) {
             x = iy0
             y = ix0
