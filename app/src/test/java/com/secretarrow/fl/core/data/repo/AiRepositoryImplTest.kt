@@ -41,6 +41,7 @@ class AiRepositoryImplTest {
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var walletRepo: FakeWalletRepository
     private lateinit var airdropRepo: FakeAirdropRepository
+    private lateinit var chatSessionDao: com.secretarrow.fl.testing.FakeChatSessionDao
     private lateinit var repo: AiRepositoryImpl
 
     private val json = Json { ignoreUnknownKeys = true }

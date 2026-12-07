@@ -1,5 +1,6 @@
 package com.secretarrow.fl.feature.airdrop
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.secretarrow.fl.core.data.model.TaskCategory
 import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.testing.FakeActivityRepository
