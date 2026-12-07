@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollToNode
 import com.secretarrow.fl.core.FlCoreBridge
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.core.data.model.TaskState
+import com.secretarrow.fl.core.data.repo.ActivityRepository
 import com.secretarrow.fl.core.data.repo.AiRepository
 import com.secretarrow.fl.core.data.repo.AirdropRepository
 import com.secretarrow.fl.core.data.repo.SettingsRepository
@@ -21,6 +22,7 @@ import com.secretarrow.fl.core.data.repo.WalletRepository
 import com.secretarrow.fl.core.designsystem.FlTheme
 import com.secretarrow.fl.core.notifications.Notifier
 import com.secretarrow.fl.di.BindsModule
+import com.secretarrow.fl.testing.FakeActivityRepository
 import com.secretarrow.fl.testing.FakeAiRepository
 import com.secretarrow.fl.testing.FakeAirdropRepository
 import com.secretarrow.fl.testing.FakeCryptoVault
@@ -71,6 +73,10 @@ class AirdropScreenTest {
     @BindValue
     @JvmField
     val walletRepo: WalletRepository = FakeWalletRepository()
+
+    @BindValue
+    @JvmField
+    val activityRepo: ActivityRepository = FakeActivityRepository()
 
     // The @BindValue must expose the INTERFACE type (the real BindsModule is
     // uninstalled); the concrete fake stays reachable through this field.
