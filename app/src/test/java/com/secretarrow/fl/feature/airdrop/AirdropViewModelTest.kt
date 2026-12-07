@@ -2,9 +2,11 @@ package com.secretarrow.fl.feature.airdrop
 
 import com.secretarrow.fl.core.data.model.TaskCategory
 import com.secretarrow.fl.core.data.model.TaskState
+import com.secretarrow.fl.testing.FakeActivityRepository
 import com.secretarrow.fl.testing.FakeAirdropRepository
 import com.secretarrow.fl.testing.FakeWalletRepository
 import com.secretarrow.fl.testing.MainDispatcherRule
+import com.secretarrow.fl.testing.newTestDataStore
 import com.secretarrow.fl.testing.testAccount
 import com.secretarrow.fl.testing.testTask
 import kotlinx.coroutines.CompletableDeferred
@@ -38,7 +40,7 @@ class AirdropViewModelTest {
     fun `content groups tasks by category in enum order`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             val state = content(vm)
@@ -73,7 +75,7 @@ class AirdropViewModelTest {
     fun `content counts done and total tasks and exposes the anti-abuse rules`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             val state = content(vm)
@@ -89,7 +91,7 @@ class AirdropViewModelTest {
     fun `hasWallet follows the wallet list`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             assertFalse(content(vm).hasWallet)
@@ -104,7 +106,7 @@ class AirdropViewModelTest {
     fun `a category filter keeps only that section`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             vm.setFilter(TaskCategory.Daily)
@@ -129,7 +131,7 @@ class AirdropViewModelTest {
             seedCatalog()
             val gate = CompletableDeferred<Unit>()
             airdropRepo.setDoneGate = gate
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             vm.toggleTask("d1", done = true)
@@ -167,7 +169,7 @@ class AirdropViewModelTest {
     fun `toggleTask persists to the repository and can be undone`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             vm.toggleTask("d1", done = true)
@@ -190,7 +192,7 @@ class AirdropViewModelTest {
     fun `retry re-collects the catalog without failing`() =
         runTest {
             seedCatalog()
-            val vm = AirdropViewModel(airdropRepo, walletRepo)
+            val vm = AirdropViewModel(airdropRepo, walletRepo, FakeActivityRepository(), newTestDataStore("airdropvm"))
 
             advanceUntilIdle()
             vm.retry()
