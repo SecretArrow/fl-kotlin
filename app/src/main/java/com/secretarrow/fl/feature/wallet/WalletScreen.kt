@@ -209,22 +209,20 @@ private fun WalletContent(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            val appContext = androidx.compose.ui.platform.LocalContext.current
                             FlTextButton(
                                 text = "Export address book",
                                 onClick = {
-                                    val context = androidx.compose.ui.platform.LocalContext.current
                                     val book =
                                         kotlinx.serialization.json.Json.encodeToString(
                                             kotlinx.serialization.builtins.ListSerializer(
-                                                kotlinx.serialization.builtins.serializer(
-                                                    com.secretarrow.fl.core.data.model.WalletAccount
-                                                        .serializer(),
-                                                ),
+                                                com.secretarrow.fl.core.data.model.WalletAccount
+                                                    .serializer(),
                                             ),
                                             state.accounts,
                                         )
                                     com.secretarrow.fl.core.util.BackupExporter
-                                        .shareAddressBook(context, book)
+                                        .shareAddressBook(appContext, book)
                                 },
                             )
                         }
