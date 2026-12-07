@@ -58,11 +58,13 @@ object Bip39 {
         require(payload.size <= all.size) { "mnemonic encoding overflow" }
         payload.copyInto(all, all.size - payload.size)
 
-        val entropyBits = wordCount * 32
+        // totalBits = wordCount * 11 splits into entropy (32/33 of the bits)
+        // and the checksum (the remaining wordCount/3 bits).
+        val entropyBits = totalBits * 32 / 33
         val entropySize = entropyBits / 8
         val entropy = all.copyOfRange(0, entropySize)
         val checksumStart = entropySize
-        val checksumBits = wordCount
+        val checksumBits = totalBits - entropyBits
         val expected = checksumBitsOf(entropy, checksumBits)
         var ok = true
         for (i in 0 until checksumBits) {

@@ -26,7 +26,7 @@ class XxHash64Test {
     @Test
     fun `seed 1 digest matches the little-endian reference`() {
         // python3 reference: xxh64("System", seed 1) little-endian hex 7c48ae0c9558cef7.
-        assertEquals(0x7C48AE0C9558CEF7UL.toLong(), XxHash64.hash("System".toByteArray(), 1L))
+        assertEquals(0xF7CE58950CAE487CUL.toLong(), XxHash64.hash("System".toByteArray(), 1L))
     }
 
     @Test

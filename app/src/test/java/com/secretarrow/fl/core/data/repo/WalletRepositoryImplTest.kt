@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import com.secretarrow.fl.core.FlCoreException
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.testing.FakeActivityEventDao
-import com.secretarrow.fl.testing.FakeActivityRepository
 import com.secretarrow.fl.testing.FakeCryptoVault
 import com.secretarrow.fl.testing.FakeFlCoreBridge
 import com.secretarrow.fl.testing.TEST_MNEMONIC_12
@@ -29,7 +28,7 @@ class WalletRepositoryImplTest {
     private lateinit var bridge: FakeFlCoreBridge
     private lateinit var vault: CryptoVault
     private lateinit var dataStore: DataStore<Preferences>
-    private lateinit var activityRepo: FakeActivityRepository
+    private lateinit var activityDao: FakeActivityEventDao
     private lateinit var repo: WalletRepositoryImpl
 
     @Before
@@ -37,8 +36,8 @@ class WalletRepositoryImplTest {
         bridge = FakeFlCoreBridge()
         vault = FakeCryptoVault()
         dataStore = newTestDataStore("wallet")
-        activityRepo = FakeActivityRepository()
-        repo = WalletRepositoryImpl(bridge, vault, dataStore, FakeActivityEventDao())
+        activityDao = FakeActivityEventDao()
+        repo = WalletRepositoryImpl(bridge, vault, dataStore, activityDao)
     }
 
     @Test
@@ -202,6 +201,7 @@ class WalletRepositoryImplTest {
     fun `each account owns its own DID identity`() =
         runTest {
             val a = repo.createWallet("A", 12)
+            bridge.importWalletAddress = "5GrwmaFNkTzQ2AbCdEfGhX"
             val b = repo.importWallet("B", com.secretarrow.fl.testing.TEST_MNEMONIC_12)
 
             repo.did(a.id)
@@ -249,7 +249,7 @@ class WalletRepositoryImplTest {
                     .keys
                     .map { it.name }
             assertFalse(keys.any { it.startsWith("seed_") || it.startsWith("did_") })
-            assertTrue(activityRepo.recent.first().isEmpty())
+            assertTrue(activityDao.observeRecent().first().isEmpty())
         }
 
     @Test
@@ -259,17 +259,17 @@ class WalletRepositoryImplTest {
 
             // First refresh: no baseline yet → no event.
             repo.refreshBalance(account.id)
-            assertTrue(activityRepo.recent.first().isEmpty())
+            assertTrue(activityDao.observeRecent().first().isEmpty())
 
             // Same balance again → still no event.
             repo.refreshBalance(account.id)
-            assertTrue(activityRepo.recent.first().isEmpty())
+            assertTrue(activityDao.observeRecent().first().isEmpty())
 
             // A changed balance (simulating on-chain activity) → one event.
             bridge.balanceResult = bridge.balanceResult.copy(freeFlop = "42.5", nonce = 7)
             val updated = repo.refreshBalance(account.id)
             assertEquals("42.5", updated.balance?.freeFlop)
-            val events = activityRepo.recent.first()
+            val events = activityDao.observeRecent().first()
             assertEquals(1, events.size)
             assertEquals(ActivityKinds.NONCE_CHANGED, events.single().kind)
             assertTrue(events.single().detail.contains("42.5"))
@@ -279,21 +279,24 @@ class WalletRepositoryImplTest {
     fun `createWallet and importWallet log lifecycle events`() =
         runTest {
             val created = repo.createWallet("Main", 12)
+            bridge.importWalletAddress = "5GrwmaFNkTzQ2AbCdEfGhY"
             val imported = repo.importWallet("Second", com.secretarrow.fl.testing.TEST_MNEMONIC_12)
 
-            val kinds = activityRepo.recent.first().map { it.kind }
+            val kinds = activityDao.observeRecent().first().map { it.kind }
             assertTrue(kinds.contains(ActivityKinds.WALLET_CREATED))
             assertTrue(kinds.contains(ActivityKinds.WALLET_IMPORTED))
             assertEquals(
                 created.id,
-                activityRepo.recent
+                activityDao
+                    .observeRecent()
                     .first()
                     .first { it.kind == ActivityKinds.WALLET_CREATED }
                     .accountId,
             )
             assertEquals(
                 imported.id,
-                activityRepo.recent
+                activityDao
+                    .observeRecent()
                     .first()
                     .first { it.kind == ActivityKinds.WALLET_IMPORTED }
                     .accountId,

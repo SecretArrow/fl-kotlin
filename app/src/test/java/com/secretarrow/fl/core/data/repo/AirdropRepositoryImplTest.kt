@@ -104,7 +104,7 @@ class AirdropRepositoryImplTest {
             val (task, state) = pairs.first { it.first.id == "cek-statistik" }
             assertEquals(task.id, state.taskId)
             assertTrue(state.done)
-            val (otherTask, otherState) = pairs.first { it.first.id == "rutin-faucet" }
+            val (otherTask, otherState) = pairs.first { it.first.id == "daily-faucet" }
             assertEquals(otherTask.id, otherState.taskId)
             assertFalse(otherState.done)
             assertEquals(null, otherState.doneAtEpochMs)

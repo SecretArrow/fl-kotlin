@@ -13,6 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -46,9 +47,12 @@ class AirdropRepositoryImpl
         override val tasks: Flow<List<AirdropTask>> = flow { emit(loadTasksOnce()) }
 
         override val progress: Flow<Map<String, TaskState>> =
-            taskStateDao.observeAll().map { rows ->
-                rows.associate { it.taskId to TaskState(taskId = it.taskId, done = it.done, doneAtEpochMs = it.doneAtEpochMs) }
-            }
+            taskStateDao
+                .observeAll()
+                .catch { emit(emptyList()) }
+                .map { rows ->
+                    rows.associate { it.taskId to TaskState(taskId = it.taskId, done = it.done, doneAtEpochMs = it.doneAtEpochMs) }
+                }
 
         override fun taskWithProgress(): Flow<List<Pair<AirdropTask, TaskState>>> =
             combine(tasks, progress) { catalog, progressMap ->
